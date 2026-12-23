@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.121 — Aquarea-commandostatus is geen meetbewijs
+
+- Verwerkt Aquarea v2.1.0 en de werkelijk vereiste `aioaquarea-ng` v1.7.0 op hun exacte gepubliceerde tag-/defaultbranchcommits. De SDK houdt geaccepteerde commandodoelen maximaal zestig seconden over een achterlopende cloudpoll en bewaart mislukte/onzekere opdrachten afzonderlijk.
+- Herkent de werkelijk geladen uitvoerbare commandostatus als capability, niet als vaste lijst versienummers. Pending en unconfirmed toestanden krijgen geen fysiek LIVE-bronbewijs; na een nieuwe bevestigde live generatie kan de gewone read-only taakweergave terugkeren.
+- Pint v1.7.0 uitsluitend als ontwikkel-/regressietestdependency. De SolarPilot-integratie installeert of vervangt Aquarea of zijn SDK niet, monkeypatcht geen provider, bindt geen sensor en voegt geen poll of Panasonic-opdracht toe.
+- Houdt een door Home Assistant afgewezen instellingenformulier zichtbaar uitgeschakeld tot die aanvraag volledig is afgerond. Daardoor wordt een snelle herhaalde klik niet meer stil genegeerd; conceptwaarden, focus en cursorselectie blijven behouden.
+- Behoudt onbekende waarden, oorspronkelijke tijden, instellingen, modellen, historie, energieperioden, Panasonic SG-only, Wallbox read-only, AEG start-only en de bestaande afzonderlijke SG-grenzen. Zie BETA121_INSTELLEN.md, TESTRESULTATEN_BETA121.md en UPSTREAM_BETA121.md.
+
 ## 1.0.0-beta.120 — Aquarea v3-domein veilig uitlezen
 
 - Herkent naast het stabiele Aquarea-domein ook het exact gepubliceerde `aquarea_smart_cloud`-domein van de v3.0.0-prerelease, uitsluitend voor bestaande read-only warmtepompbroncontrole.

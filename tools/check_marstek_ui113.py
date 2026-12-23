@@ -184,7 +184,9 @@ with sync_playwright() as playwright:
         # response replaces the form. Assert this submission's exact payload,
         # then wait for its mapped error rather than reading that older text.
         requests_before = page.evaluate("settingsRequests.length")
-        options.locator("button[type=submit]").click()
+        submit = options.locator("button[type=submit]")
+        expect(submit).to_be_enabled()
+        submit.click()
         page.wait_for_function("count=>settingsRequests.length>count", arg=requests_before)
         assert page.evaluate("settingsRequests.length") == requests_before + 1
         assert page.evaluate("settingsRequests.at(-1)") == {

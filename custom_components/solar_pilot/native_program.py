@@ -12,13 +12,14 @@ from __future__ import annotations
 from enum import Enum
 from dataclasses import fields, is_dataclass
 import hashlib
+import inspect
 import json
 import math
 import time
 import sys
 
 from .const import AQUAREA_INTEGRATION_DOMAINS
-from .operation_source_evidence import (CONTRACT_ID, OPERATION_CONTRACT_ID, OPERATION_SEMANTIC_CONTRACT_ID,
+from .operation_source_evidence import (COMMAND_STATE_CONTRACT_ID, CONTRACT_ID, OPERATION_CONTRACT_ID, OPERATION_SEMANTIC_CONTRACT_ID,
     inspect_loaded_aquarea_semantics, loaded_semantic_identity, valid_semantic_contract)
 
 
@@ -111,6 +112,38 @@ def _native_status_live(device):
         if not declared and not hasattr(status, "data_mode"):
             return True
         return _native_status_data_mode(device) == "LIVE"
+    except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
+        return False
+
+
+def _native_command_state_clear(device, metadata):
+    """Reject SDK values overlaid by a recent command without mutating the SDK.
+
+    SDK 1.7 keeps accepted command targets over a lagging cloud poll for up to
+    sixty seconds. Failed/indeterminate commands use a separate collection.
+    Neither is physical observation evidence. Older providers have no command
+    state module; a loaded but unverified new shape fails closed.
+    """
+    module = sys.modules.get("aioaquarea.command_state")
+    if module is None:
+        try:
+            return not isinstance(inspect.getattr_static(type(device), "_state"), property)
+        except (AttributeError, TypeError):
+            return True
+    if not isinstance(metadata, dict) or metadata.get("command_state_contract") != COMMAND_STATE_CONTRACT_ID:
+        return False
+    try:
+        state_type = getattr(module, "DeviceCommandState", None)
+        client = getattr(device, "_client", None)
+        states = getattr(client, "__dict__", {}).get("_command_states")
+        native_id = getattr(device, "device_id", None)
+        state = states.get(native_id) if isinstance(states, dict) and isinstance(native_id, str) else None
+        values = getattr(state, "__dict__", {})
+        pending, unconfirmed = values.get("_pending"), values.get("_unconfirmed")
+        return bool(type(state) is state_type and state_type is not None
+                    and getattr(state, "status", None) is getattr(device, "_status", None)
+                    and isinstance(pending, dict) and not pending
+                    and isinstance(unconfirmed, dict) and not unconfirmed)
     except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
         return False
 
@@ -321,7 +354,7 @@ class NativeClimateProgram:
         """A rejected status cannot gain LIVE proof through another wrapper."""
         key = entry_id, native_id
         status = getattr(device, "_status", None)
-        if not _native_status_live(device):
+        if not _native_status_live(device) or not _native_command_state_clear(device, self._display_metadata):
             self._source_quality_rejected[key] = device, status
             return False
         rejected = self._source_quality_rejected.get(key)
@@ -446,6 +479,10 @@ class NativeClimateProgram:
                 result.update(status_data_mode=_native_status_data_mode(device),
                     device_operation_status=_native_enum_name(getattr(device, "operation_status", None),
                         "OperationStatus", {"ON": 1, "OFF": 0, "UNKNOWN": 2}))
+            if not _native_command_state_clear(device, metadata):
+                return {**result, "reason_code": "native_command_state_pending",
+                        "reason": "Een recente Aquarea-opdracht kan de getoonde toestand tijdelijk over een cloudpoll heen leggen.",
+                        "action": "Wacht op een volgende bevestigde live bronpoll; de opgedragen waarde geldt niet als fysieke waarneming."}
             if not self._source_status_live(entry_id, identity[2], device):
                 return {**result, "reason_code": "native_status_not_live"}
             # A reloaded SDK can coexist briefly with a coordinator retaining
@@ -599,7 +636,9 @@ class NativeClimateProgram:
                 or getattr(status, "long_id", None) != long_id):
             return None, "native_display_identity_unverified"
         if not self._source_status_live(entry_id, native_id, device):
-            return None, "native_status_not_live"
+            return None, ("native_command_state_pending"
+                          if not _native_command_state_clear(device, self._display_metadata)
+                          else "native_status_not_live")
         zone_sets = []
         for owner, name in ((info, "DeviceZoneInfo"), (own, "DeviceZoneInfo"), (status, "DeviceZoneStatus")):
             rows = getattr(owner, "zones", None)

@@ -1,18 +1,18 @@
 # SolarPilot · Actuele werking
 
-**Versie:** 1.0.0-beta.120
-**Bijgewerkt:** 2026-11-25
-**Regel-hash:** `462c21ea53fc3dfb`
+**Versie:** 1.0.0-beta.121
+**Bijgewerkt:** 2026-12-23
+**Regel-hash:** `f04f9536d776955d`
 
 SolarPilot verdeelt het echte huidige zonneoverschot zonder toekomstige toestelpieken te reserveren. De warmtepomp heeft voor automatisch algemeen SG-zonbedrijf vaste voorrang op bevestigd autonoom Wallbox-zonneladen. Een toegestaan AAN-contact kan aanblijven zolang de actuele voorwaarden voldoen; er is geen verplichte uurstop of administratieve sessiereset. Korte lokale toestemming en actuele hercontrole blijven noodzakelijk. Panasonic regelt de warmtepomp zelfstandig.
 
-## Aquarea-domeinwijziging blijft read-only herkenbaar
+## Aquarea-opdrachten zijn geen fysieke meetwaarden
 
-Aquarea heeft v3.0.0 als prerelease gepubliceerd met het nieuwe integratiedomein aquarea_smart_cloud en die wijziging daarna op de defaultbranch teruggedraaid. SolarPilot kan zowel het stabiele domein aquarea als dit exact gepubliceerde prereleasedomein uitlezen. De werkelijk geladen provider bepaalt de route; een versienummer of entiteitsnaam alleen geeft geen compatibiliteitsbewijs.
+Aquarea v2.1.0 gebruikt de werkelijk vereiste SDK v1.7.0. Die SDK kan een door Aquarea geaccepteerde opdracht maximaal zestig seconden over een nog achterlopende LIVE-cloudpoll leggen. Een mislukte of onderbroken opdracht krijgt een afzonderlijke onzekere toestand. SolarPilot verstuurt deze opdrachten niet, maar een andere Home Assistant-automatisering of gebruiker kan dat wel.
 
-Registryplatform, config-entry, apparaatidentifier, coordinator-module, unique-id, geladen SDK-capability, LIVE-status en oorspronkelijke rapporttijd moeten hetzelfde domein en apparaat bevestigen. Gemengde identiteiten of twee gelijktijdig geladen Aquarea-domeinen blijven onbekend. Dag- en maandenergie behouden hun eigen oorspronkelijke UTC-periode; vandaag- en lifetime-energie krijgen geen oudere betekenis.
+SolarPilot herkent de werkelijk geladen commandostatus op gecontroleerde uitvoerbare semantiek. Zolang een waarde pending of onbevestigd is, geldt het Aquarea-apparaat niet als fysiek actueel bronbewijs. Na een nieuwe bevestigde LIVE-poll kan de gewone read-only taakweergave opnieuw bewijs opbouwen. Een versienummer alleen blokkeert of aanvaardt de bron niet.
 
-SolarPilot installeert, verwijdert, migreert of hernoemt Aquarea niet en selecteert de prerelease niet. Er komt geen nieuwe bronbinding, polling of Panasonic-opdracht bij. Publieke releases bewijzen niet welke provider of SDK lokaal geladen is; de analyse-export vermeldt alleen de daadwerkelijk geladen vaste manifest- en pakketmetadata.
+Dit leest alleen bestaande providerstatus. Er komt geen Panasonic-opdracht, sensorbinding, poll, apparaatinstelling, dependency-monkeypatch of automatische Aquarea-installatie bij. Onbekende waarden, oorspronkelijke tijden, bestaande instellingen, modellen en historie blijven behouden. Publieke releases bewijzen niet welke provider of SDK lokaal geladen is.
 
 ## Kleinere statusberichten voor verbonden schermen
 

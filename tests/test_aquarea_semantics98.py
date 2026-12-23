@@ -32,7 +32,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from custom_components.solar_pilot.operation_source_evidence import (
-    CONTRACT_ID, SEMANTIC_CONTRACT_ID, OPERATION_CONTRACT_ID, OPERATION_SEMANTIC_CONTRACT_ID,
+    COMMAND_STATE_CONTRACT_ID, CONTRACT_ID, SEMANTIC_CONTRACT_ID, OPERATION_CONTRACT_ID, OPERATION_SEMANTIC_CONTRACT_ID,
     contract_evidence, retained_contract_evidence, inspect_loaded_aquarea_semantics,
     known_source_contract, loaded_semantic_identity, special_status_contract, valid_semantic_contract,
 )
@@ -564,6 +564,46 @@ def test_merged_zone_current_live_snapshot_is_read_only_and_keeps_zone_guard(mon
     assert env.coordinator.api_calls == [] and env.helper.runtime.hass.services.calls == []
     env.coordinator.device._zones[1]._status = deepcopy(env.coordinator.device._status.zones[0])
     assert env.helper.read_source_contract(env.sources)["status"] == "unknown"
+
+
+def test_pending_and_unconfirmed_sdk_commands_never_become_physical_live_proof(monkeypatch):
+    env = split_setup(monkeypatch)
+    module = ModuleType("aioaquarea.command_state")
+    state_type = type("DeviceCommandState", (), {"__module__": "aioaquarea.command_state"})
+    module.DeviceCommandState = state_type
+    monkeypatch.setitem(sys.modules, "aioaquarea.command_state", module)
+    env.helper._display_metadata["command_state_contract"] = COMMAND_STATE_CONTRACT_ID
+    env.helper._display_semantic_identity = loaded_semantic_identity()
+
+    def attach(*, pending=False, unconfirmed=False):
+        device = env.coordinator.device
+        state = state_type()
+        state.status = device._status
+        state._pending = {("device", "operation_status"): object()} if pending else {}
+        state._unconfirmed = {("zone", 1, "operation_status"): object()} if unconfirmed else {}
+        client = NS(_command_states={device.device_id: state})
+        device._client = client
+
+    attach()
+    assert env.helper.read_source_contract(env.sources)["status"] == "unknown"
+    env.poll(notify=False)
+    attach()
+    env.coordinator.notify()
+    assert env.helper.read_source_contract(env.sources)["status"] == "verified"
+
+    attach(pending=True)
+    rejected = env.helper.read_source_contract(env.sources)
+    assert rejected["status"] == "unknown"
+    assert rejected["reason_code"] == "native_command_state_pending"
+    assert not env.helper.source_is_live(env.sources["tank_entity"])
+
+    env.poll(notify=False)
+    attach(unconfirmed=True)
+    env.coordinator.notify()
+    rejected = env.helper.read_source_contract(env.sources)
+    assert rejected["status"] == "unknown"
+    assert rejected["reason_code"] == "native_command_state_pending"
+    assert env.coordinator.api_calls == [] and env.helper.runtime.hass.services.calls == []
 
 
 def test_native_quality_veto_resolves_sensor_tank_and_zone_without_affecting_independent_sources(monkeypatch):

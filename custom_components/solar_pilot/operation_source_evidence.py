@@ -25,6 +25,7 @@ _LEGACY_SPECIAL_STATUS_VERSIONS = frozenset({"1.5.2", "1.5.3", "1.5.4"})
 SEMANTIC_CONTRACT_ID = "aquarea_special_status_action_v1"
 OPERATION_CONTRACT_ID = "aioaquarea_ng_split_operation_status_v1"
 OPERATION_SEMANTIC_CONTRACT_ID = "aquarea_operation_status_action_v1"
+COMMAND_STATE_CONTRACT_ID = "aioaquarea_command_state_overlay_v1"
 MAX_ZONES = 2
 MAX_TIME = 4102444800
 ACTIONS = frozenset({"OFF", "IDLE", "HEATING", "COOLING", "HEATING_WATER"})
@@ -35,7 +36,8 @@ REASONS = frozenset({"provider_contract_unverified", "native_source_mapping_unve
                     "native_typed_value_unverified", "native_source_not_current",
                     "native_source_value_conflict", "known_special_status_action_mapping",
                     "provider_semantics_unavailable", "provider_semantics_changed",
-                    "known_operation_status_action_mapping", "native_status_not_live"})
+                    "known_operation_status_action_mapping", "native_status_not_live",
+                    "native_command_state_pending"})
 
 # Python 3.13 changed ast.dump's presentation default to hide empty lists.
 # Keep the complete previous canonical form without depending on that default.
@@ -119,6 +121,27 @@ def _function_tree(function):
     return node
 
 
+def _module_function_tree(module, class_name, function_name, function):
+    """Read a function in its original module/class compiler context."""
+    source = inspect.getsource(module)
+    if len(source) > 262144:
+        raise ValueError("Native module source exceeds inspection bound")
+    tree = ast.parse(source)
+    owner = tree
+    code = compile(tree, "<aquarea-module-contract>", "exec", dont_inherit=True)
+    if class_name is not None:
+        owner = next((node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == class_name), None)
+        code = next((value for value in code.co_consts if isinstance(value, CodeType) and value.co_name == class_name), None)
+    node = next((item for item in getattr(owner, "body", ())
+                 if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == function_name), None)
+    compiled = next((value for value in getattr(code, "co_consts", ())
+                     if isinstance(value, CodeType) and value.co_name == function_name), None)
+    if (node is None or compiled is None or sum(1 for _ in ast.walk(node)) > 8192
+            or _code_signature(compiled) != _code_signature(function.__code__)):
+        raise ValueError("Module source does not match loaded native code")
+    return node
+
+
 def _semantic_dump(node):
     return ast.dump(node, include_attributes=False, **_AST_DUMP_OPTIONS)
 
@@ -175,6 +198,24 @@ def loaded_semantic_identity():
             namespace = getattr(function, "__globals__", {})
             code = getattr(function, "__code__", None)
             identities.extend((key, id(namespace.get(key))) for key in getattr(code, "co_names", ()))
+    for module_name, class_name, names in (
+            ("aioaquarea.core", "AquareaClient", ("get_device_status",)),
+            ("aioaquarea.command_state", "DeviceCommandState", ("unconfirmed", "observe", "commit", "mark", "assume")),
+            ("aioaquarea.entities", "DeviceImpl", ("_state",))):
+        module = sys.modules.get(module_name)
+        cls = getattr(module, class_name, None)
+        identities.extend((id(module), id(cls)))
+        for name in names:
+            try:
+                value = inspect.getattr_static(cls, name)
+                function = value.fget if isinstance(value, property) else value
+                identities.extend((id(value), id(getattr(function, "__code__", None))))
+            except (AttributeError, TypeError):
+                identities.extend((None, None))
+    state_module = sys.modules.get("aioaquarea.command_state")
+    for name in ("command_state", "_read", "_write", "_known", "_same"):
+        function = getattr(state_module, name, None)
+        identities.extend((id(function), id(getattr(function, "__code__", None))))
     return tuple(identities)
 
 
@@ -195,6 +236,95 @@ _SPLIT_BODIES = {
     "merge_zone_infos": "bceb3af7dea006c4f90f79a815f83caf5d0ba69cb7a8d53b21e4f9ac99352b3d",
     "status_data_mode": "ffb13aaba3d93e416fc231d204ecfaf735ac30c2c5876b193b190f6f1228396f",
 }
+
+_COMMAND_STATE_BODIES = {
+    "get_device_status": "fa18704c2d1d3c49c7406097a3049f18996a703b9843299d260542e0d895e118",
+    "unconfirmed": "b8d13634b8fc72f6337494d6d085833d696f9d7319e0eb50e7445056b3bb898f",
+    "observe": "9e9386ad66cabb880969ea537678f21e26b9d215104f9b404dd30eb60e6970ec",
+    "commit": "b995dfdd9f1417fd3b8641dd683841f354efab240caf3b54fd6449413b91a7eb",
+    "mark": "45be2468b11ab68e4ccef02b51d7b6d34f750053ca427ff9f8c84b095d3b4ee1",
+    "assume": "860dbe7ca5d4a72e492c7a4dc8be06af882c42a92d4d116204a55f7ab29c358c",
+    "_state": "ff092a81ee238890f2ce0e56ab6e84841025dc4331f603b4c0c71e830993dce5",
+    "command_state": "b46d6910dca8346165e92cfbc8ade4daad471da3b40450d6e963008801be7a67",
+    "_read": "525bed79cb67f622f1321ee8d8c4c1d730b8c80411756ac414467ae48b849e98",
+    "_write": "b99222d8199f7701a81f39c80163cc05ee3454a66e68c11abf308db0b9ad98cc",
+    "_known": "9845469b8d4835dc28cdca2e66b34f013b4ef933c781dc3f86a540fa017e2ad0",
+    "_same": "3cafd952e8b6b9a9363724e8762d2e68d23596f8f2c027f52673853991e6a981",
+}
+
+
+def _command_state_semantics(implementation):
+    """Recognise the exact command-overlay capability, not a version label."""
+    state_module = sys.modules.get("aioaquarea.command_state")
+    if state_module is None:
+        try:
+            return None if isinstance(inspect.getattr_static(implementation, "_state"), property) else []
+        except (AttributeError, TypeError):
+            return []
+    core = sys.modules.get("aioaquarea.core")
+    state_class = getattr(state_module, "DeviceCommandState", None)
+    client_class = getattr(core, "AquareaClient", None)
+    if (not isinstance(state_class, type) or state_class.__module__ != "aioaquarea.command_state"
+            or not isinstance(client_class, type) or client_class.__module__ != "aioaquarea.core"
+            or type(getattr(state_module, "COMMAND_STATE_TTL", None)) is not float
+            or state_module.COMMAND_STATE_TTL != 60.0):
+        return None
+    state_property = inspect.getattr_static(implementation, "_state")
+    if not isinstance(state_property, property):
+        return None
+    decorated_client_function = client_class.get_device_status
+    client_function = inspect.unwrap(decorated_client_function)
+    if (client_function is decorated_client_function
+            or getattr(decorated_client_function, "__wrapped__", None) is not client_function):
+        return None
+    entities = sys.modules.get("aioaquarea.entities")
+    functions = (
+        (core, "AquareaClient", client_function, ("self", "device_info")),
+        (state_module, "DeviceCommandState", state_class.unconfirmed, ("self", "key")),
+        (state_module, "DeviceCommandState", state_class.observe, ("self", "status")),
+        (state_module, "DeviceCommandState", state_class.commit, ("self", "key", "value", "statuses")),
+        (state_module, "DeviceCommandState", state_class.mark, ("self", "key", "value", "statuses")),
+        (state_module, "DeviceCommandState", state_class.assume, ("self", "key", "value", "statuses")),
+        (entities, "DeviceImpl", state_property.fget, ("self",)),
+        (state_module, None, state_module.command_state, ("client", "device_id")),
+        (state_module, None, state_module._read, ("status", "key")),
+        (state_module, None, state_module._write, ("status", "key", "value")),
+        (state_module, None, state_module._known, ("statuses", "key")),
+        (state_module, None, state_module._same, ("key", "first", "second")),
+    )
+    fingerprints = []
+    for module, class_name, function, arguments in functions:
+        code = getattr(function, "__code__", None)
+        if (not isinstance(code, CodeType) or code.co_argcount != len(arguments)
+                or code.co_varnames[:len(arguments)] != arguments or code.co_kwonlyargcount
+                or code.co_flags & (inspect.CO_VARARGS | inspect.CO_VARKEYWORDS)
+                or code.co_freevars or getattr(function, "__defaults__", None)
+                or getattr(function, "__kwdefaults__", None)):
+            return None
+        fingerprint = hashlib.sha256(_body(_module_function_tree(
+            module, class_name, function.__name__, function)).encode()).hexdigest()
+        if fingerprint != _COMMAND_STATE_BODIES.get(function.__name__):
+            return None
+        fingerprints.append(fingerprint)
+    if (client_function.__globals__.get("command_state") is not state_module.command_state
+            or state_property.fget.__globals__.get("command_state") is not state_module.command_state):
+        return None
+    for name, expected in (("_Pending", ("target", "stale", "expires")),
+                           ("_Unconfirmed", ("target", "before", "expires"))):
+        cls = getattr(state_module, name, None)
+        if (not isinstance(cls, type) or cls.__module__ != "aioaquarea.command_state"
+                or tuple(getattr(cls, "__dataclass_fields__", {})) != expected):
+            return None
+    bindings = {
+        state_class.observe: ("_read", "_same", "_write"),
+        state_class.commit: ("_known", "_same", "_write", "_Pending"),
+        state_class.mark: ("_known", "_same", "_Unconfirmed"),
+        state_class.assume: ("_known", "_same", "_write", "_Unconfirmed"),
+    }
+    for function, names in bindings.items():
+        if any(function.__globals__.get(name) is not getattr(state_module, name) for name in names):
+            return None
+    return fingerprints
 
 
 def _split_semantics(data, manager, implementation, parser_function):
@@ -337,6 +467,10 @@ def inspect_loaded_aquarea_semantics():
         if split and not split_fingerprints:
             return {**unknown, "compatibility_state": "incompatible", "reason_code": "provider_semantics_changed",
                     "compatibility_detail": "split_status_or_quality_mapping_changed"}
+        command_fingerprints = _command_state_semantics(implementation)
+        if command_fingerprints is None:
+            return {**unknown, "compatibility_state": "incompatible", "reason_code": "provider_semantics_changed",
+                    "compatibility_detail": "command_state_overlay_semantics_changed"}
         parser = _function_tree(parser_function)
         calls = [] if split else _returned_status_calls(parser)
         if not split and (not _bound_method(parser_function, ("self", "device_info"), data, ("DeviceStatus", "OperationStatus")) or not calls):
@@ -370,12 +504,14 @@ def inspect_loaded_aquarea_semantics():
             return {**unknown, "compatibility_state": "incompatible", "reason_code": "provider_semantics_changed",
                     "compatibility_detail": "action_or_status_getter_semantics_changed"}
         fingerprint = hashlib.sha256((_semantic_dump(parser) + _body(action_tree) + _body(operation_tree)
-                                      + "".join(split_fingerprints or [])).encode()).hexdigest()
+                                      + "".join(split_fingerprints or [])
+                                      + "".join(command_fingerprints or [])).encode()).hexdigest()
         proof = {"schema": 1, "contract": OPERATION_SEMANTIC_CONTRACT_ID if split else SEMANTIC_CONTRACT_ID, "verified": True,
                  "basis": "loaded_source", "fingerprint": fingerprint}
         return {"compatibility": proof, "compatibility_state": "compatible",
                 "reason_code": "known_operation_status_action_mapping" if split else "known_special_status_action_mapping",
                 "compatibility_detail": "loaded_split_operation_status_action_semantics" if split else "loaded_special_status_action_semantics",
+                "command_state_contract": COMMAND_STATE_CONTRACT_ID if command_fingerprints else None,
                 "_loaded_device_class": implementation}
     except (AttributeError, TypeError, ValueError, OSError, SyntaxError, RuntimeError):
         return unknown

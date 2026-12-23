@@ -137,8 +137,16 @@ with sync_playwright() as playwright:
     options.locator("[name=name]").evaluate("el=>el.setSelectionRange(2,8)")
     options.locator("form").evaluate("form=>form.requestSubmit()")
     options.get_by_text("fixture_error", exact=True).wait_for()
-    assert options.locator("[name=name]").input_value() == "Fictional Venus edited"
-    assert options.locator("[name=name]").evaluate("el=>[el.getRootNode().activeElement===el,el.selectionStart,el.selectionEnd]") == [True, 2, 8]
+    name = options.locator("[name=name]")
+    assert name.input_value() == "Fictional Venus edited"
+    # Draft restoration is deliberately scheduled on the next animation frame.
+    # Waiting for the error text only proves that the replacement form exists;
+    # it does not prove that focus and its selection have been restored yet.
+    page.wait_for_function(
+        "el=>el.getRootNode().activeElement===el&&el.selectionStart===2&&el.selectionEnd===8",
+        arg=name.element_handle(),
+    )
+    assert name.evaluate("el=>[el.getRootNode().activeElement===el,el.selectionStart,el.selectionEnd]") == [True, 2, 8]
     assert power.evaluate("el=>el.dataset.entityValue") == chosen
     assert options.locator("[name=ac_power_confirmed]").is_checked()
     assert options.locator("[name=soc_entity]").input_value() == ""

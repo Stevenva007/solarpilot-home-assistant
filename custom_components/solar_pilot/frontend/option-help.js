@@ -1,8 +1,8 @@
-/* SolarPilot 1.0.0-beta.120. Local option explanations + HA's native options-flow API.
+/* SolarPilot 1.0.0-beta.121. Local option explanations + HA's native options-flow API.
  * No actuator service is called here. HA retains authentication, schema validation,
  * per-device live/deferred guards and final config-entry save. No internal HA DOM is patched.
  */
-const SP_HELP_VERSION='1.0.0-beta.120';
+const SP_HELP_VERSION='1.0.0-beta.121';
 const SP_HELP_RELEASE=SP_HELP_VERSION.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const SP_BOUND_HELP_TAG=`solar-pilot-option-help-dialog-${SP_HELP_RELEASE}`;
 const SP_BOUND_OPTIONS_TAG=`solar-pilot-options-dialog-${SP_HELP_RELEASE}`;
@@ -11,7 +11,7 @@ const spHelpDialogTag=()=>customElements.get('solar-pilot-option-help-dialog')?.
 let spOptionHelpPromise;
 async function spOptionHelp(){
   if(globalThis.SOLAR_PILOT_HELP_DATA)return globalThis.SOLAR_PILOT_HELP_DATA;
-  if(!spOptionHelpPromise)spOptionHelpPromise=fetch('/solar_pilot_static/option-help.json?v=1.0.0-beta.120',{credentials:'same-origin'})
+  if(!spOptionHelpPromise)spOptionHelpPromise=fetch('/solar_pilot_static/option-help.json?v=1.0.0-beta.121',{credentials:'same-origin'})
     .then(r=>{if(!r.ok)throw new Error('De lokale optie-uitleg kon niet worden geladen.');return r.json();})
     .catch(e=>{spOptionHelpPromise=null;throw e;});
   return spOptionHelpPromise;
@@ -111,7 +111,7 @@ class SolarPilotOptionsDialog extends HTMLElement{
     const intro=`<p class="description">${spHelpEscape(this._text(s.description||''))}</p>`;
     if(f.type==='menu'){const menu=Array.isArray(f.menu_options)?f.menu_options:Object.keys(f.menu_options||{});this.content.innerHTML=intro+`<div class="menu">${menu.map(key=>`<button type="button" data-menu="${spHelpEscape(key)}">${spHelpEscape(s.menu_options?.[key]||this.help.steps[key]?.title||key)}</button>`).join('')}</div>`;return;}
     if(f.type!=='form'){this.content.innerHTML='<p>Dit type configuratiestap vereist de standaard Home Assistant-interface.</p>';return;}
-    this._unsupported=false;const fields=(f.data_schema||[]).map((schema,index)=>this._field(schema,index,s,draft?.fields[schema.name])).join('');const base=f.errors?.base;this.content.innerHTML=intro+`<form>${fields}${base?`<p class="error">${spHelpEscape(this.help.errors[base]||base)}</p>`:''}<div class="actions"><button class="primary" type="submit" ${this._unsupported?'disabled data-permanent-disabled="1"':''}>${f.step_id==='apply_changes'?'Wijzigingen opslaan':'Verder'}</button><button type="button" data-close>Annuleren</button></div></form>`;for(const input of this.content.querySelectorAll('[data-kind=entity]')){if(input.value&&!input.dataset.entityValue)input.setCustomValidity('Kies een resultaat uit de lijst, of vul de volledige entity_id in.');this._entityHint(input);}if(draft)requestAnimationFrame(()=>{if(!this._open||this.flow!==f)return;this.shadowRoot.querySelector('.body').scrollTop=draft.scroll;const input=[...this.content.querySelectorAll('[name]')].find(el=>el.name===draft.active);if(input){input.focus({preventScroll:true});if(typeof draft.start==='number'&&input.setSelectionRange)input.setSelectionRange(draft.start,draft.end);}});}
+    this._unsupported=false;const fields=(f.data_schema||[]).map((schema,index)=>this._field(schema,index,s,draft?.fields[schema.name])).join('');const base=f.errors?.base;this.content.innerHTML=intro+`<form>${fields}${base?`<p class="error">${spHelpEscape(this.help.errors[base]||base)}</p>`:''}<div class="actions"><button class="primary" type="submit" ${this._unsupported?'disabled data-permanent-disabled="1"':this._busy?'disabled':''}>${f.step_id==='apply_changes'?'Wijzigingen opslaan':'Verder'}</button><button type="button" data-close ${this._busy?'disabled':''}>Annuleren</button></div></form>`;for(const input of this.content.querySelectorAll('[data-kind=entity]')){if(input.value&&!input.dataset.entityValue)input.setCustomValidity('Kies een resultaat uit de lijst, of vul de volledige entity_id in.');this._entityHint(input);}if(draft)requestAnimationFrame(()=>{if(!this._open||this.flow!==f)return;this.shadowRoot.querySelector('.body').scrollTop=draft.scroll;const input=[...this.content.querySelectorAll('[name]')].find(el=>el.name===draft.active);if(input){input.focus({preventScroll:true});if(typeof draft.start==='number'&&input.setSelectionRange)input.setSelectionRange(draft.start,draft.end);}});}
   _field(schema,index,step,draft){const key=schema.name, label=step.data?.[key]||key;const value=draft?draft.value:schema.description?.suggested_value??schema.default;const selector=schema.selector||{};const type=Object.keys(selector)[0]||schema.type||'string';const cfg=selector[type]||{};const req=schema.required?'required':'';const id=`option-${index}`;let control;
     if(type==='boolean')control=`<div class="check"><input id="${id}" name="${spHelpEscape(key)}" data-kind="boolean" type="checkbox" ${value?'checked':''}><span>Aan</span></div>`;
     else if(type==='number'||type==='integer'||type==='float')control=`<input id="${id}" name="${spHelpEscape(key)}" data-kind="number" type="number" value="${spHelpEscape(value??'')}" min="${spHelpEscape(cfg.min??schema.value_min??'')}" max="${spHelpEscape(cfg.max??schema.value_max??'')}" step="${spHelpEscape(cfg.step??(type==='integer'?1:'any'))}" ${req}>`;
