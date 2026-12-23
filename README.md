@@ -2,7 +2,7 @@
 
 **Actuele bronversie: 1.0.0-beta.121.** SolarPilot verdeelt lokaal zonnestroom tussen je toestellen in Home Assistant.
 
-Beta.121 verwerkt Aquarea v2.1.0 en de werkelijk gebruikte SDK v1.7.0. Een recent geaccepteerd, mislukt of onderbroken Aquarea-commando geldt niet als fysiek meetbewijs zolang de geverifieerde SDK-commandostatus pending of onbevestigd is. Na een nieuwe bevestigde LIVE-poll kan de gewone read-only taakweergave terugkeren. SolarPilot voert hierdoor geen native Panasonic-opdracht uit en installeert, bindt of monkeypatcht Aquarea niet.
+Beta.121 verwerkt Aquarea v2.1.0 en de werkelijk gebruikte SDK v1.7.0. Een recent geaccepteerd, mislukt of onderbroken Aquarea-commando geldt niet als fysiek meetbewijs zolang de geverifieerde SDK-commandostatus pending of onbevestigd is. Na een nieuwe bevestigde LIVE-poll kan de gewone read-only taakweergave terugkeren. Een afgewezen instellingenformulier blijft bovendien uitgeschakeld tot de aanvraag werkelijk klaar is, zodat een snelle correctieklik niet stil verloren gaat. SolarPilot voert hierdoor geen native Panasonic-opdracht uit en installeert, bindt of monkeypatcht Aquarea niet.
 
 Beta.120 kan naast het stabiele Aquarea-domein ook het exact gepubliceerde `aquarea_smart_cloud`-domein van de Aquarea v3.0.0-prerelease read-only herkennen. Alle registry-, config-entry-, apparaat-, coordinator-, SDK-, LIVE-, waarde- en tijdsbewijzen moeten hetzelfde domein bevestigen; gemengde of dubbele providers blijven onbekend. SolarPilot installeert of migreert Aquarea niet en geeft hierdoor geen nieuwe Panasonic-opdracht.
 

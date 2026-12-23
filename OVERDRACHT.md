@@ -11,7 +11,7 @@ SolarPilot verdeelt het echte huidige zonneoverschot lokaal zonder toekomstige t
 
 ## 2. Actuele basis
 
-Beta.121 verwerkt Aquarea v2.1.0 en de werkelijk vereiste SDK v1.7.0. De SDK kan een geaccepteerd commandodoel maximaal zestig seconden over een achterlopende LIVE-cloudpoll leggen en bewaart mislukte/onzekere opdrachten apart. SolarPilot verifieert de werkelijk geladen uitvoerbare capability en gebruikt pending of unconfirmed commandostatus niet als fysieke waarneming. Een nieuwe bevestigde LIVE-generatie kan het bestaande read-only bewijs opnieuw opbouwen. SolarPilot verstuurt geen native Aquarea-commando en installeert, vervangt of monkeypatcht de provider niet.
+Beta.121 verwerkt Aquarea v2.1.0 en de werkelijk vereiste SDK v1.7.0. De SDK kan een geaccepteerd commandodoel maximaal zestig seconden over een achterlopende LIVE-cloudpoll leggen en bewaart mislukte/onzekere opdrachten apart. SolarPilot verifieert de werkelijk geladen uitvoerbare capability en gebruikt pending of unconfirmed commandostatus niet als fysieke waarneming. Een nieuwe bevestigde LIVE-generatie kan het bestaande read-only bewijs opnieuw opbouwen. SolarPilot verstuurt geen native Aquarea-commando en installeert, vervangt of monkeypatcht de provider niet. Een tijdens een lopende aanvraag opnieuw opgebouwd instellingenformulier houdt zijn knoppen uitgeschakeld tot de aanvraag echt klaar is; veldconcept, focus en selectie blijven bij de foutweergave behouden.
 
 Beta.120 blijft de basis voor exact één geladen officiële Aquarea-provider onder `aquarea` of `aquarea_smart_cloud`. Alle registry-, config-entry-, apparaat-, coordinator-, unique-id-, SDK-, LIVE-, waarde- en rapporttijdbewijzen moeten hetzelfde domein en apparaat bevestigen. Twee geladen domeinen, een gemengde identiteit of een onbekende variant blijft onbekend.
 
@@ -116,7 +116,7 @@ Tests en browserfixtures gebruiken uitsluitend fictieve bronnen. Diagnosebestand
 
 ## 9. Testprocedure + actuele teststatus
 
-Beta.121 laadt de exact gepinde publieke `aioaquarea-ng==1.7.0`-wheel in een geïsoleerde regressie en controleert de uitvoerbare status-/commandostatuscapability. Fictieve providerobjecten toetsen lege, pending en unconfirmed staat zonder native opdracht. De actuele lokale volledige-suiteuitslag en alle bewijsgrenzen staan in docs/TESTRESULTATEN_BETA121.md.
+Beta.121 laadt de exact gepinde publieke `aioaquarea-ng==1.7.0`-wheel in een geïsoleerde regressie en controleert de uitvoerbare status-/commandostatuscapability. Fictieve providerobjecten toetsen lege, pending en unconfirmed staat zonder native opdracht. Chromium-regressies toetsen daarnaast dat een afgewezen instellingenformulier pas na de volledige aanvraag weer klikbaar wordt en zijn concept/focus/selectie behoudt. De actuele lokale volledige-suiteuitslag en alle bewijsgrenzen staan in docs/TESTRESULTATEN_BETA121.md.
 
 Beta.119 toetst de gezamenlijke telemetrieomvang met fictieve grote forecasts en plannergegevens, behoud van het complete hub-overzicht, onveranderde native waarden en oorspronkelijke ongeldige brongegevens, isolatie van niet-gerelateerde updates en vernieuwing van passende fasedetails. De gerichte sensorregressies slagen met 31 tests. De volledige suite en alle vijf commitgebonden gates blijven verplicht; actuele resultaten staan in docs/TESTRESULTATEN_BETA120.md.
 
@@ -190,7 +190,7 @@ Volledige suite en gerichte regressies; actuele uitleg, optiehulp en handoff; pr
 
 ## 15. AI-handoff
 
-Actuele wijziging beta.121: beschouw een v1.7.0-commandodoel nooit als fysieke meting zolang de geverifieerde gedeelde commandostatus pending of unconfirmed bevat. Controleer capability en concrete gedeelde generatie, niet alleen versie. Aquarea v2.1.0/SDK v1.7.0 zijn brongebonden verwerkt; installeer, vervang of monkeypatch geen provider. Beta.120-domeinbinding, pompstatusmigratie, energieperioden, SG-bronstopherstel en alle actuatorgrenzen blijven ongewijzigd.
+Actuele wijziging beta.121: beschouw een v1.7.0-commandodoel nooit als fysieke meting zolang de geverifieerde gedeelde commandostatus pending of unconfirmed bevat. Controleer capability en concrete gedeelde generatie, niet alleen versie. Aquarea v2.1.0/SDK v1.7.0 zijn brongebonden verwerkt; installeer, vervang of monkeypatch geen provider. Houd bij foutformulieren de nieuw opgebouwde knoppen uitgeschakeld tot `_request` werkelijk afrondt; anders kan een snelle geldige herhaalpoging stil worden genegeerd. Beta.120-domeinbinding, pompstatusmigratie, energieperioden, SG-bronstopherstel en alle actuatorgrenzen blijven ongewijzigd.
 
 Begin bij de concrete gebruikersvraag, actuele bron en dit dossier. Beta.115 herstelt de route naar het bestaande Marstek-profiel, de mobiele entiteitskeuzelijst en de onduidelijke tussen-/eindopslag. Behoud dezelfde profielidentiteit bij bewerken; voeg alleen expliciet een extra monitor toe. Verder is niet opgeslagen. De laatste expliciete bevestiging blijft nodig. Fouten bewaren lokale invoer; een zoekterm is geen sensorbinding. De beta.114-bronvalidatie en basislast-fleetcorrectie blijven behouden. Een actief Marstek-profiel vraagt bewuste AC-bevestiging bij opslaan; bestaande onbevestigde koppelingen worden niet automatisch bevestigd of vervangen. Benoem concrete bronoorzaken en neem alleen veilige bekende native veldlabels in diagnostiek op.
 

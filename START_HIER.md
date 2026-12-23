@@ -2,7 +2,7 @@
 
 Installeer **1.0.0-beta.121** via HACS, herstart Home Assistant volledig en herlaad de app of browser.
 
-Beta.121 voorkomt dat de tijdelijke opdracht-overlay van Aquarea SDK v1.7.0 als fysieke LIVE-waarneming geldt. Bij pending of onbevestigde commandostatus blijft de read-only taak onbekend tot een nieuwe bevestigde live generatie. Er is geen nieuwe koppeling, YAML, providerinstallatie of Panasonic-opdracht nodig.
+Beta.121 voorkomt dat de tijdelijke opdracht-overlay van Aquarea SDK v1.7.0 als fysieke LIVE-waarneming geldt. Bij pending of onbevestigde commandostatus blijft de read-only taak onbekend tot een nieuwe bevestigde live generatie. Na een afgewezen instellingenwijziging wordt de verzendknop pas opnieuw actief wanneer Home Assistant de aanvraag volledig heeft afgerond, zodat een snelle correctie niet stil wordt genegeerd. Er is geen nieuwe koppeling, YAML, providerinstallatie of Panasonic-opdracht nodig.
 
 Beta.120 ondersteunt read-only broncontrole voor zowel het stabiele Aquarea-domein `aquarea` als het exact gepubliceerde prereleasedomein `aquarea_smart_cloud`. De werkelijk geladen provider en alle vaste identiteits-, SDK-, LIVE-, waarde- en tijdsbewijzen moeten overeenkomen. Een dubbele of gemengde installatie blijft onbekend. De update kiest of installeert de Aquarea-prerelease niet.
 

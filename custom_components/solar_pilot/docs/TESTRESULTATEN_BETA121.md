@@ -6,11 +6,12 @@ Datum: **23 december 2026**. Bouwbasis: gepubliceerde beta.120, commit `0fac273c
 
 - De exact gepinde publieke testdependency `aioaquarea-ng==1.7.0` wordt in een geïsoleerd proces geladen. De uitvoerbare statusparser, LIVE/CACHED-betekenis, clientoverlay, 60-seconden-TTL, pending- en unconfirmed-paden en gedeelde commandostatus moeten het beoordeelde capabilitycontract vormen. Een alleen passend versienummer is onvoldoende.
 - Fictieve providerobjecten bewijzen dat een lege commandostatus gewone read-only LIVE-weergave toelaat, terwijl een geslaagd pending commando en een mislukt/onzeker commando beide fail-closed blijven. De test verstuurt geen API-, Home Assistant- of Panasonic-opdracht.
+- Echte Chromium-regressies met uitsluitend fictieve gegevens bewijzen dat een vervangen foutformulier tijdens de nog lopende aanvraag niet kort klikbaar wordt, dat elke snelle herhaalpoging na vrijgave precies één payload verzendt en dat conceptwaarden, focus en cursorselectie behouden blijven.
 - De bestaande identiteit-, registry-, coordinator-, waarde-, oorspronkelijke tijd-, CACHED-, migratie-, periode- en actuatorgrensregressies blijven onderdeel van de volledige suite.
 
 ## Lokale controles
 
-De definitieve volledige lokale suite op Python 3.12.16 is geslaagd: **9626 tests, 0 mislukt, 477,87 seconden**. De gerichte Aquarea-/commandostatusset is afzonderlijk geslaagd met **119 tests in 2,69 seconden**. Pytest meldde alleen de bekende externe AnyIO-deprecationwaarschuwing; er was geen SolarPilot-testfout.
+De definitieve volledige lokale suite op Python 3.12.16 is geslaagd: **9626 tests, 0 mislukt, 509,02 seconden**. De gerichte Aquarea-/commandostatusset is afzonderlijk geslaagd met **119 tests in 2,69 seconden**. Pytest meldde alleen de bekende externe AnyIO-deprecationwaarschuwing; er was geen SolarPilot-testfout.
 
 Daarnaast zijn actuele uitleg en optiehulp, overdracht, openbare repository/privacy, SG-opdrachtgrens, Python- en JavaScript-syntax, upstreamcheckpoint en releasepakketstructuur lokaal gecontroleerd. De PowerShell-audit en platformdiensten die lokaal ontbreken blijven verplichte GitHub-gates.
 

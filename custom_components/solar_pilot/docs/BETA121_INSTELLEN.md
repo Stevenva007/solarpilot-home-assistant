@@ -4,7 +4,7 @@
 
 Beta.121 voorkomt dat een recent door Aquarea geaccepteerd, mislukt of onderbroken commando tijdelijk als fysiek gemeten Panasonic-toestand wordt gebruikt. De upstream-SDK v1.7.0 kan zo'n doel maximaal zestig seconden over een achterlopende cloudpoll leggen. SolarPilot zelf verstuurt geen native Aquarea-commando; ook opdrachten van een andere Home Assistant-automatisering of gebruiker moeten echter van meetbewijs gescheiden blijven.
 
-De update leest alleen de reeds geladen providerstatus. Zij installeert of vervangt Aquarea en `aioaquarea-ng` niet, bindt geen entiteit, voegt geen poll toe en verandert geen apparaatinstelling.
+De update leest alleen de reeds geladen providerstatus. Zij installeert of vervangt Aquarea en `aioaquarea-ng` niet, bindt geen entiteit, voegt geen poll toe en verandert geen apparaatinstelling. Zij voorkomt tevens dat een snelle tweede klik in een door Home Assistant afgewezen instellingenformulier stil verloren gaat: het vervangende formulier blijft uitgeschakeld tot de vorige aanvraag volledig klaar is en behoudt het lokale concept.
 
 ## Voorbereiding en upgrade
 
@@ -23,6 +23,7 @@ Er is geen nieuwe YAML, entiteitsbinding of Aquarea-keuze nodig. Installeer Aqua
 - De 600 W gedurende 300 s en minimale SG-aanvraag van 1200 s blijven afzonderlijke bestaande grenzen.
 - Wanneer kort na een Aquarea-opdracht geen fysieke bronbevestiging bestaat, mag de warmtepomptaak tijdelijk onbekend worden met uitleg over een pending commandostatus. Na een nieuwe bevestigde LIVE-poll kan de gewone taakweergave terugkeren.
 - Een publieke release, een geladen versienummer of `command_unconfirmed=false` alleen is geen fysiek bewijs.
+- Na een veldfout blijven de ingevulde waarden, focus en tekstselectie staan; **Verder** of **Wijzigingen opslaan** wordt pas opnieuw actief wanneer de vorige aanvraag werkelijk is afgerond.
 
 Deze softwarecontrole claimt geen live toegang tot Home Assistant, ontvangst van lokale meldingen, automatische installatie of fysieke warmtepompreactie.
 
