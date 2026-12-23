@@ -1,5 +1,13 @@
 # Openbaar upstream-bronregister
 
+## Bronreview beta.121 — 23 december 2026
+
+Aquarea `main` en stabiele v2.1.0 staan op `6c207f6ae2d8295961e5487fb9a91b0724faa5d5`; de werkelijk vereiste SDK `main` en stabiele v1.7.0 op `bc8ad9d7fbf6aeef9356deb7a5382be77ed942ad`. Beide tags zijn gepubliceerd op 21 december en rechtstreeks naar die commits opgelost. Er zijn geen open PR's. De relevante SDK-commandostatus is gemergd en gepubliceerd; een gesloten issue zonder broncorrectie is geen dependency.
+
+SDK v1.7.0 kan een geaccepteerd commandodoel maximaal zestig seconden over een achterlopende LIVE-cloudpoll leggen en bewaart onzekere opdrachten apart. SolarPilot beta.121 verifieert de werkelijk geladen uitvoerbare capability en weigert pending én unconfirmed commandostatus als fysieke waarneming tot een nieuwe bevestigde LIVE-generatie. Dit is capabilitygebonden, geen vaste versienummerallowlist. De volledige bron-, commit-, PR-, issue-, release- en installatieafbakening staat in [UPSTREAM_BETA121.md](UPSTREAM_BETA121.md).
+
+Geen providerinstallatie, dependency-monkeypatch, sensorbinding, extra poll of actuatorrecht. Publieke releases bewijzen niet welke software lokaal geladen is; alleen generieke brongebonden status staat in dit register.
+
 ## Bronreview beta.120 — 25 november 2026
 
 Aquarea publiceerde [v3.0.0](https://github.com/wpatrik14/home-assistant-aquarea/releases/tag/v3.0.0) om 12:41:56 UTC als **prerelease** met het nieuwe domein `aquarea_smart_cloud`. PR189 en PR190 zijn gemerged, maar PR192 draaide de domeinwijziging dezelfde dag terug. De actuele `main`-HEAD `8d5180c5323ff25cd9eab3baf39261ad25969d9f` verschilt daardoor netto van stabiele v2.0.1 alleen door documentatie over samenleven met Heishamon. De nieuwste gepubliceerde **stabiele** release blijft v2.0.1 op `2ff80459a219330daf8c38341221075aaf9bfef8`. PR193 is gemerged; PR191 is zonder merge gesloten; er zijn geen open Aquarea-PR's. Issue 165 blijft open en bevat geen nieuwe gepubliceerde broncorrectie.

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "reviewed_at": "2026-11-25T19:00:26Z",
+  "reviewed_at": "2026-12-23T18:07:25Z",
   "assessment": {
     "status": "complete_no_unprocessed_changes",
-    "summary": "Beta.120 reviewed the current default branches, stable releases, resolved tags and the published Aquarea v3.0.0 prerelease on 2026-11-25. The v3 tag moves unchanged read-only provider code to aquarea_smart_cloud; main reverted that move and now differs from stable v2.0.1 only by coexistence documentation. SolarPilot accepts either exact official domain while mixed identities fail closed. Stable Aquarea remains v2.0.1 and SDK v1.6.0 is unchanged. No provider install, binding or new actuator right. See docs/UPSTREAM_BETA120.md.",
+    "summary": "Beta.121 reviewed Aquarea v2.1.0 and its actual aioaquarea-ng v1.7.0 dependency at their resolved tag/default-branch commits on 2026-12-23. The SDK may overlay accepted command targets over lagging live cloud status for up to 60 seconds and separately tracks uncertain commands. SolarPilot now rejects both states as physical read-only evidence until a new confirmed live generation. No provider install, binding, monkeypatch or new actuator right. See docs/UPSTREAM_BETA121.md.",
     "compatibility_claim": false,
     "evidence_document": "docs/UPSTREAM_BRONNEN.md"
   },
@@ -11,29 +11,29 @@
     {
       "repository": "wpatrik14/home-assistant-aquarea",
       "default_branch": "main",
-      "head_commit": "8d5180c5323ff25cd9eab3baf39261ad25969d9f",
+      "head_commit": "6c207f6ae2d8295961e5487fb9a91b0724faa5d5",
       "latest_release": {
-        "tag": "v2.0.1",
-        "commit": "2ff80459a219330daf8c38341221075aaf9bfef8",
-        "target_commitish": "main",
-        "published_at": "2026-11-10T20:08:44Z",
+        "tag": "v2.1.0",
+        "commit": "6c207f6ae2d8295961e5487fb9a91b0724faa5d5",
+        "target_commitish": "6c207f6ae2d8295961e5487fb9a91b0724faa5d5",
+        "published_at": "2026-12-21T22:18:18Z",
         "selection": "github_latest_published_stable"
       },
-      "reviewed_base_commit": "5d6a5a1fcdd36df5baf077741901e95357fc9bdc",
+      "reviewed_base_commit": "8d5180c5323ff25cd9eab3baf39261ad25969d9f",
       "review_result": "relevant_changes_processed"
     },
     {
       "repository": "wpatrik14/aioaquarea",
       "default_branch": "main",
-      "head_commit": "58bdd9bc3662950225fc1afc35ab7d084d5789b8",
+      "head_commit": "bc8ad9d7fbf6aeef9356deb7a5382be77ed942ad",
       "latest_release": {
-        "tag": "v1.6.0",
-        "commit": "58bdd9bc3662950225fc1afc35ab7d084d5789b8",
-        "target_commitish": "main",
-        "published_at": "2026-11-09T00:33:45Z",
+        "tag": "v1.7.0",
+        "commit": "bc8ad9d7fbf6aeef9356deb7a5382be77ed942ad",
+        "target_commitish": "bc8ad9d7fbf6aeef9356deb7a5382be77ed942ad",
+        "published_at": "2026-12-21T21:57:53Z",
         "selection": "github_latest_published_stable"
       },
-      "reviewed_base_commit": "55da9428ddf43ed26f2386d79c43d50cf4d9da0c",
+      "reviewed_base_commit": "58bdd9bc3662950225fc1afc35ab7d084d5789b8",
       "review_result": "relevant_changes_processed"
     }
   ]

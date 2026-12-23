@@ -1,6 +1,8 @@
 # SolarPilot starten of bijwerken
 
-Installeer **1.0.0-beta.120** via HACS, herstart Home Assistant volledig en herlaad de app of browser.
+Installeer **1.0.0-beta.121** via HACS, herstart Home Assistant volledig en herlaad de app of browser.
+
+Beta.121 voorkomt dat de tijdelijke opdracht-overlay van Aquarea SDK v1.7.0 als fysieke LIVE-waarneming geldt. Bij pending of onbevestigde commandostatus blijft de read-only taak onbekend tot een nieuwe bevestigde live generatie. Er is geen nieuwe koppeling, YAML, providerinstallatie of Panasonic-opdracht nodig.
 
 Beta.120 ondersteunt read-only broncontrole voor zowel het stabiele Aquarea-domein `aquarea` als het exact gepubliceerde prereleasedomein `aquarea_smart_cloud`. De werkelijk geladen provider en alle vaste identiteits-, SDK-, LIVE-, waarde- en tijdsbewijzen moeten overeenkomen. Een dubbele of gemengde installatie blijft onbekend. De update kiest of installeert de Aquarea-prerelease niet.
 
@@ -26,4 +28,4 @@ Het echte huidige overschot blijft leidend, zonder toekomstige toestelreserverin
 
 Bij een upgrade uit een oudere versie wordt de vroegere standaardbuffer van 300 seconden eenmaal omgezet naar 900 seconden. Andere bewaarde aangepaste duurtijden en latere eigen keuzes blijven behouden. De lokale Shelly-toestemming blijft 300 seconden met actuele vernieuwing om de 60 seconden.
 
-[Installatie en rollback](docs/BETA120_INSTELLEN.md) · [Actuele werking](docs/ACTUELE_WERKING.md) · [Testverslag](docs/TESTRESULTATEN_BETA120.md) · [Overdracht](OVERDRACHT.md)
+[Installatie en rollback](docs/BETA121_INSTELLEN.md) · [Actuele werking](docs/ACTUELE_WERKING.md) · [Testverslag](docs/TESTRESULTATEN_BETA121.md) · [Overdracht](OVERDRACHT.md)
